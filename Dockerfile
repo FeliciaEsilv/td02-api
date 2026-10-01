@@ -54,7 +54,8 @@ ENV PATH="/opt/venv/bin:$PATH" \
 
 # - copies only the dependency artifact and required application files;
 COPY --from=builder /opt/venv /opt/venv
-COPY wsgi.py app.py ./
+COPY wsgi.py gunicorn.conf.py ./
+COPY app ./app
 
 # - creates and selects UID/GID 10001;
 RUN groupadd -g 10001 api_group && \
@@ -70,5 +71,5 @@ HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')" || exit 1
 
 # - starts Gunicorn as the exec-form PID 1 command;
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "wsgi:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "wsgi:application"]
 
