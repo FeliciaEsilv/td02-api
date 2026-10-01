@@ -57,6 +57,12 @@ COPY --from=builder /opt/venv /opt/venv
 COPY wsgi.py gunicorn.conf.py ./
 COPY app ./app
 
+ARG APP_VERSION
+ENV APP_VERSION=${APP_VERSION}
+
+ARG GIT_SHA
+ENV GIT_SHA=${GIT_SHA}
+
 # - creates and selects UID/GID 10001;
 RUN groupadd -g 10001 api_group && \
     useradd -u 10001 -g api_group -s /bin/false api_user
