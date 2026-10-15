@@ -4,11 +4,11 @@ name: docker-delivery
 # TD03 uses explicit docker-run definitions; TD04 completes this model.
 services:
   postgres:
-    #"image" est la version exacte du moteur de base de données à utiliser. 
-    image: postgres:16-alpine@sha256:1a66d744c1b459e13b05a8fca341da84cb63383e99ce262210efee5a319d4551
+    #"image" est la version exacte du moteur de base de données à utiliser.
+    image: postgres:15-alpine@sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-delivery}
-      POSTGRES_USER: ${POSTGRES_USER:-delivery}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     volumes:
       # Course-owned schema input. This is not the persistent data mount;
@@ -18,7 +18,7 @@ services:
     # volume, private data network, dependency-backed health check, restart
     # behavior, shutdown budget and measurable resource controls. Retain the
     # supplied narrow initialization mount and prove it from a new course volume.
-      - pg-data:/var/lib/postgresql/data 
+      - pg-data:/var/lib/postgresql/data
     secrets:
       - postgres_password
     networks:
@@ -37,7 +37,7 @@ services:
       DATABASE_HOST: postgres
       DATABASE_PORT: "5432"
       POSTGRES_DB: ${POSTGRES_DB:-delivery}
-      POSTGRES_USER: ${POSTGRES_USER:-delivery}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     # STUDENT-TASK(TD04): add the secret, dependency readiness, edge/data
     # networks, internal-only port contract, health check, restart behavior,
@@ -80,4 +80,4 @@ volumes:
 
 secrets:
   postgres_password:
-    file: ./db_password 
+    file: ./secrets/db_password
