@@ -1,0 +1,2 @@
+captured_at_utc=2026-10-26T09:45:33Z
+image=ghcr.io/feliciaesilv/td02-api/delivery-api@sha256:3a33444d8f550b8dc2672f4a0a5db78e2916143c085a2a37b4122ace714f8bf3

@@ -18,7 +18,7 @@ COPY requirements.txt ./
 #Création de l'environnement virtuel.
 RUN python -m venv /opt/venv
 
-#On active cet environnement virtuel. 
+#On active cet environnement virtuel.
 ENV PATH="/opt/venv/bin:$PATH"
 
 #Installation des dépendances listées dans le fichier.
@@ -78,4 +78,3 @@ HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
 
 # - starts Gunicorn as the exec-form PID 1 command;
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "wsgi:application"]
-
