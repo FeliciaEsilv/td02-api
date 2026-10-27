@@ -1,0 +1,7 @@
+USER                PID                 PPID                COMMAND
+70                  62281               62257               postgres
+70                  62358               62281               postgres: checkpointer
+70                  62359               62281               postgres: background writer
+70                  62362               62281               postgres: walwriter
+70                  62363               62281               postgres: autovacuum launcher
+70                  62365               62281               postgres: logical replication launcher
