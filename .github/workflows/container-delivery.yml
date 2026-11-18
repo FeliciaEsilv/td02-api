@@ -78,7 +78,7 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/delivery-api:${{ github.sha }}
+          tags: ghcr.io/feliciaesilv/delivery-api:${{ github.sha }}
 
   supply-chain:
     needs: build-publish
@@ -88,13 +88,13 @@ jobs:
       - name: Vulnerability Scan
         uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/delivery-api:${{ github.sha }}
+          image-ref: ghcr.io/feliciaesilv/delivery-api:${{ github.sha }}
           format: 'json'
           output: 'vulnerabilities.json'
       - name: Generate SBOM
         uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/delivery-api:${{ github.sha }}
+          image-ref: ghcr.io/feliciaesilv/delivery-api:${{ github.sha }}
           format: 'cyclonedx'
           output: 'sbom.cdx.json'
       - name: Upload supply chain artifacts
