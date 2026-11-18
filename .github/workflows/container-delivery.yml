@@ -64,9 +64,14 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      image_digest: ${{ steps.build.outputs.digest }}
+      image_ref: ghcr.io/feliciaesilv/delivery-api@${{ steps.build.outputs.digest }}
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
         with:
@@ -74,6 +79,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push candidate
+        id: build
         uses: docker/build-push-action@5cd11c3a4ced054e52742c5fd54dca954e0edd85
         with:
           context: .
@@ -84,19 +90,31 @@ jobs:
     needs: build-publish
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
-      - name: Vulnerability Scan
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
         with:
-          image-ref: ghcr.io/feliciaesilv/delivery-api:${{ github.sha }}
-          format: 'json'
-          output: 'vulnerabilities.json'
-      - name: Generate SBOM
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2
-        with:
-          image-ref: ghcr.io/feliciaesilv/delivery-api:${{ github.sha }}
-          format: 'cyclonedx'
-          output: 'sbom.cdx.json'
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan exact digest and generate SBOM
+        env:
+          IMAGE_REF: ${{ needs.build-publish.outputs.image_ref }}
+        run: |
+          set -Eeuo pipefail
+          docker pull "$IMAGE_REF"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/aquasecurity/trivy:0.58.1 image \
+            --format json --output - "$IMAGE_REF" > vulnerabilities.json
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/aquasecurity/trivy:0.58.1 image \
+            --format cyclonedx --output - "$IMAGE_REF" > sbom.cdx.json
+          printf 'git_sha=%s\nimage_ref=%s\nimage_digest=%s\n' \
+            "${{ github.sha }}" "$IMAGE_REF" "${{ needs.build-publish.outputs.image_digest }}" > release-manifest.txt
+          sha256sum vulnerabilities.json sbom.cdx.json release-manifest.txt > SHA256SUMS
       - name: Upload supply chain artifacts
         uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882
         with:
@@ -104,11 +122,20 @@ jobs:
           path: |
             vulnerabilities.json
             sbom.cdx.json
+            release-manifest.txt
+            SHA256SUMS
 
   release-candidate:
-    needs: supply-chain
+    needs:
+      - build-publish
+      - supply-chain
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Confirm release candidate
-        run: echo "Release candidate generated for SHA ${{ github.sha }}"
+        run: |
+          set -Eeuo pipefail
+          echo "Release candidate generated for SHA ${{ github.sha }}"
+          echo "Immutable image: ${{ needs.build-publish.outputs.image_ref }}"
