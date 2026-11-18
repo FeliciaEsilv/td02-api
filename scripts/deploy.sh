@@ -14,5 +14,5 @@ case "$IMAGE_REF" in
     ;;
 esac
 
-# (La suite de la logique de déploiement et de vérification sera 
+# (La suite de la logique de déploiement et de vérification sera
 # exécutée ici si l'image est valide)
